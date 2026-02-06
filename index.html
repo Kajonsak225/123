@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Farm Dashboard</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body{
+font-family:Segoe UI;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+margin:0;
+padding:20px;
+}
+.container{
+max-width:900px;
+margin:auto;
+}
+.card{
+background:rgba(255,255,255,0.08);
+padding:20px;
+margin:15px 0;
+border-radius:15px;
+backdrop-filter:blur(10px);
+box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+h1{text-align:center;}
+.value{
+font-size:32px;
+font-weight:bold;
+}
+.status-on{color:#ff4b5c;}
+.status-off{color:#4caf50;}
+button{
+padding:15px;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+width:100%;
+margin-top:10px;
+}
+.btn-on{background:#ff4b5c;color:white;}
+.btn-off{background:#4caf50;color:white;}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>🌱 Smart Farm Control</h1>
+
+<div class="card">
+<h2>🌡️ Temperature</h2>
+<div id="temp" class="value">-- °C</div>
+</div>
+
+<div class="card">
+<h2>🌱 Soil Moisture</h2>
+<div id="soil" class="value">-- %</div>
+</div>
+
+<div class="card">
+<h2>🚨 Buzzer Status</h2>
+<div id="alarm" class="value">--</div>
+</div>
+
+<div class="card">
+<h2>🎛️ Control Alarm</h2>
+<button class="btn-on" onclick="setAlarm(true)">🔴 เปิด Alarm</button>
+<button class="btn-off" onclick="setAlarm(false)">🟢 ปิด Alarm</button>
+</div>
+
+</div>
+
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyD3V-qYNxPh-jU8A5cEMGo4RH0fJOWa4C4",
+databaseURL:"https://project-9172874912946027782-default-rtdb.firebaseio.com/"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+db.ref("sensor/temperature").on("value",snap=>{
+document.getElementById("temp").innerText=
+snap.val()!=null ? snap.val().toFixed(1)+" °C" : "--";
+});
+
+db.ref("sensor/soil").on("value",snap=>{
+document.getElementById("soil").innerText=
+snap.val()!=null ? snap.val()+" %" : "--";
+});
+
+db.ref("sensor/alarm").on("value",snap=>{
+let val=snap.val();
+let el=document.getElementById("alarm");
+if(val){
+el.innerText="🔊 ALARM ON";
+el.className="value status-on";
+}else{
+el.innerText="🔇 NORMAL";
+el.className="value status-off";
+}
+});
+
+function setAlarm(state){
+db.ref("control/alarm").set(state);
+}
+</script>
+</body>
+</html>
